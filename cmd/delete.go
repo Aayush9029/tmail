@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Aayush9029/tmail/internal/api"
 	"github.com/Aayush9029/tmail/internal/config"
 	"github.com/Aayush9029/tmail/internal/ui"
 )
@@ -29,8 +28,7 @@ func Delete() {
 		return
 	}
 
-	client := api.NewWithToken(acct.Token)
-	if err := client.DeleteAccount(acct.ID); err != nil {
+	if err := openMailbox(acct).Delete(); err != nil {
 		ui.Fatalf("failed to delete account: %v", err)
 	}
 

@@ -62,55 +62,30 @@ func Generate() {
 
 	client := api.New()
 
-	// Get domains
 	ui.Waiting("fetching domains...")
-	domains, err := client.ListDomains()
+	domain, err := activeDomain(client)
+
+	var acct *config.Account
+	if err == nil {
+		ui.Waiting("creating account...")
+		acct, err = createMailTM(client, domain)
+	} else {
+		ui.Status(fmt.Sprintf("mail.tm unavailable (%v), using GrabMail", err))
+		ui.Waiting("creating address...")
+		acct, err = createGrabMail(api.NewGrabMail(randomString(inboxLen, charset)))
+	}
 	if err != nil {
-		ui.Fatalf("failed to fetch domains: %v", err)
+		ui.Fatalf("%v", err)
 	}
 
-	var domain string
-	for _, d := range domains {
-		if d.IsActive {
-			domain = d.Domain
-			break
-		}
-	}
-	if domain == "" {
-		ui.Fatalf("no active domains available")
-	}
-
-	// Generate credentials
-	address := randomString(addrLen, charset) + "@" + domain
-	password := randomString(passLen, charset+"ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%")
-
-	// Create account
-	ui.Waiting("creating account...")
-	acct, err := client.CreateAccount(address, password)
-	if err != nil {
-		ui.Fatalf("failed to create account: %v", err)
-	}
-
-	// Get token
-	token, _, err := client.GetToken(address, password)
-	if err != nil {
-		ui.Fatalf("failed to get token: %v", err)
-	}
-
-	// Save config
-	if err := config.Save(&config.Account{
-		ID:       acct.ID,
-		Address:  address,
-		Password: password,
-		Token:    token,
-	}); err != nil {
+	if err := config.Save(acct); err != nil {
 		ui.Fatalf("failed to save config: %v", err)
 	}
 
 	fmt.Println()
-	ui.Success(fmt.Sprintf("created %s%s%s", ui.Cyan, address, ui.Reset))
+	ui.Success(fmt.Sprintf("created %s%s%s", ui.Cyan, acct.Address, ui.Reset))
 
-	if copyToClipboard(address) {
+	if copyToClipboard(acct.Address) {
 		ui.Status("copied to clipboard")
 	}
 	fmt.Println()

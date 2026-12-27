@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Aayush9029/tmail/internal/api"
 	"github.com/Aayush9029/tmail/internal/config"
 	"github.com/Aayush9029/tmail/internal/ui"
 )
@@ -31,7 +30,7 @@ func Read(args []string) {
 		ui.Fatalf("%v", err)
 	}
 
-	client := api.NewWithToken(acct.Token)
+	client := openMailbox(acct)
 
 	msgs, err := client.ListMessages()
 	if err != nil {

@@ -7,7 +7,11 @@ import (
 	"path/filepath"
 )
 
+// GrabMail marks a GrabMail account. An empty provider means mail.tm.
+const GrabMail = "grabmail"
+
 type Account struct {
+	Provider string `json:"provider,omitempty"`
 	ID       string `json:"id"`
 	Address  string `json:"address"`
 	Password string `json:"password"`

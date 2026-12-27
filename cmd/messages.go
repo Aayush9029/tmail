@@ -49,13 +49,13 @@ func (m msgItem) FilterValue() string {
 
 type inboxModel struct {
 	list     list.Model
-	client   *api.Client
+	client   mailbox
 	msgs     []api.MessageSummary
 	quitting bool
 	opening  bool
 }
 
-func newInboxModel(client *api.Client, msgs []api.MessageSummary, address string) inboxModel {
+func newInboxModel(client mailbox, msgs []api.MessageSummary, address string) inboxModel {
 	items := make([]list.Item, len(msgs))
 	for i, m := range msgs {
 		items[i] = msgItem{summary: m, rank: i + 1}
@@ -120,7 +120,7 @@ func Messages() {
 		ui.Fatalf("%v", err)
 	}
 
-	client := api.NewWithToken(acct.Token)
+	client := openMailbox(acct)
 	msgs, err := client.ListMessages()
 	if err != nil {
 		ui.Fatalf("failed to fetch messages: %v", err)
@@ -206,6 +206,7 @@ func formatDate(iso string) string {
 	if err != nil {
 		return iso[:10]
 	}
+	t = t.Local()
 	now := time.Now()
 	if t.Year() == now.Year() && t.YearDay() == now.YearDay() {
 		return t.Format("15:04")

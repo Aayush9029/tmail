@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/Aayush9029/tmail/internal/api"
 	"github.com/Aayush9029/tmail/internal/config"
 	"github.com/Aayush9029/tmail/internal/ui"
 )
@@ -14,8 +13,7 @@ func Me() {
 		ui.Fatalf("%v", err)
 	}
 
-	client := api.NewWithToken(acct.Token)
-	info, err := client.GetAccount(acct.ID)
+	info, err := openMailbox(acct).Account()
 	if err != nil {
 		ui.Fatalf("failed to fetch account info: %v", err)
 	}
@@ -24,8 +22,12 @@ func Me() {
 	fmt.Println()
 	fmt.Printf("  %sAddress:%s  %s%s%s\n", ui.Bold, ui.Reset, ui.Cyan, info.Address, ui.Reset)
 	fmt.Printf("  %sID:%s       %s\n", ui.Bold, ui.Reset, info.ID)
-	fmt.Printf("  %sCreated:%s  %s\n", ui.Bold, ui.Reset, formatDate(info.CreatedAt))
-	fmt.Printf("  %sQuota:%s    %s / %s\n", ui.Bold, ui.Reset, formatBytes(info.Used), formatBytes(info.Quota))
+	if info.CreatedAt != "" {
+		fmt.Printf("  %sCreated:%s  %s\n", ui.Bold, ui.Reset, formatDate(info.CreatedAt))
+	}
+	if info.Quota > 0 {
+		fmt.Printf("  %sQuota:%s    %s / %s\n", ui.Bold, ui.Reset, formatBytes(info.Used), formatBytes(info.Quota))
+	}
 
 	status := ui.Green + "active" + ui.Reset
 	if info.IsDisabled {

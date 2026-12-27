@@ -12,13 +12,19 @@ import (
 const BaseURL = "https://api.mail.tm"
 
 type Client struct {
-	http  *http.Client
-	token string
+	http    *http.Client
+	baseURL string
+	token   string
 }
 
 func New() *Client {
+	return NewAt(BaseURL)
+}
+
+func NewAt(baseURL string) *Client {
 	return &Client{
-		http: &http.Client{Timeout: 15 * time.Second},
+		http:    &http.Client{Timeout: 15 * time.Second},
+		baseURL: baseURL,
 	}
 }
 
@@ -38,7 +44,7 @@ func (c *Client) do(method, path string, body any) ([]byte, error) {
 		bodyReader = bytes.NewReader(data)
 	}
 
-	req, err := http.NewRequest(method, BaseURL+path, bodyReader)
+	req, err := http.NewRequest(method, c.baseURL+path, bodyReader)
 	if err != nil {
 		return nil, err
 	}
